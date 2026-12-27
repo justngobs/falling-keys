@@ -393,7 +393,8 @@ const K = (() => {
     $('start').querySelector('h1').textContent = info.name;
     const s = document.createElement('script');
     s.src = info.code + '.js';
-    const ready = Promise.all([new Promise((ok, no) => { s.onload = ok; s.onerror = no; }), load('common').catch(() => {}), load(info.code).catch(() => {})]);
+    const voice = Promise.all(['common', info.code].map((v) => load(v).catch(() => {})));
+    const ready = new Promise((ok, no) => { s.onload = ok; s.onerror = no; });
     ready.catch(() => {});
     document.body.append(s);
     let going = false;
@@ -402,7 +403,9 @@ const K = (() => {
       going = true;
       Sound.unlock();
       sfx.pop();
-      try { await ready; } catch { location.reload(); return; }   // the game's file did not arrive: try again
+      $('start').classList.add('wait');
+      // On a slow first visit the game does not wait long for its voice. It joins in when it arrives.
+      try { await ready; await Promise.race([voice, new Promise((ok) => setTimeout(ok, 3000))]); } catch { location.reload(); return; }   // the game's file did not arrive: try again
       begin();
     };
     $('end').querySelector('.more').onclick = begin;

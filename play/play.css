@@ -35,4 +35,5 @@
 .bit { position: fixed; z-index: 20; pointer-events: none; font-size: 26px; line-height: 1; }
 .swatches { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4cqmin; width: 100%; }
 .swatch { width: min(11cqw, 11cqh, 60px); height: min(11cqw, 11cqh, 60px); min-width: 34px; min-height: 34px; border-radius: 50%; border: 4px solid #fff; background: var(--c); display: grid; place-items: center; font-size: min(6cqw, 6cqh, 30px); } .swatch.on { outline: 5px solid #1d2b53; }
+#start.wait .big { animation: wait 1s linear infinite; } @keyframes wait { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #start .big, #end .big { animation: none; } }
