@@ -1,7 +1,7 @@
 {
-  "name": "Falling Keys",
-  "short_name": "Falling Keys",
-  "description": "Catch the falling keys and play a song.",
+  "name": "Sunny Games",
+  "short_name": "Sunny Games",
+  "description": "Games for children to learn, play and have fun.",
   "id": "/falling-keys/",
   "start_url": "./",
   "scope": "./",

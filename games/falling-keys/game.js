@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 const COLOURS = ['#ff5a5f', '#ff9f1c', '#ffd93b', '#3ecf6e', '#38a3ff', '#a66bff'];
 const LETTERS = ['A', 'S', 'D', 'F', 'G', 'H'];
 const EARLY = .6;           // a key can be caught this many seconds before it lands
+const LATE = .7;            // still counts as good timing this long after it lands
 const HINT_AFTER = 1.5;     // seconds a landed key waits before the hand shows up
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -11,7 +12,17 @@ const store = {
   set(k, v) { try { localStorage.setItem('fk.' + k, JSON.stringify(v)); } catch {} },
 };
 let speed = store.get('speed', 'slow') === 'fast' ? 'fast' : 'slow';
-let won = store.get('won', {}) || {};
+// Best stars for each song, kept apart for the turtle and the rabbit.
+let best = store.get('best', null);
+if (!best || typeof best !== 'object') {
+  best = { slow: {}, fast: {} };
+  for (const id of Object.keys(store.get('won', {}) || {})) best.slow[id] = 1;   // from the first version
+}
+for (const v of ['slow', 'fast']) best[v] = best[v] || {};
+const total = (v) => SONGS.reduce((n, s) => n + (best[v][s.id] || 0), 0);
+const stars = (n) => [1, 2, 3].map((i) => `<span${i > n ? ' class="off"' : ''}>⭐</span>`).join('');
+const PER_PAGE = 6, PAGES = Math.ceil(SONGS.length / PER_PAGE);
+let page = 0;
 let song = null, game = null, frame = 0, box = {};
 const canvas = $('sky'), g = canvas.getContext('2d');
 
@@ -22,22 +33,38 @@ function show(id) {
 }
 function home() {
   stop();
-  $('songs').replaceChildren(...SONGS.map((s, i) => {
-    const b = document.createElement('button');
-    b.className = 'song';
-    b.setAttribute('aria-label', s.name);
-    b.innerHTML = `<span class="pic">${s.pic}</span><span class="name">${s.name}</span>
-      <span class="dots">${s.keys.map((_, k) => `<i style="background:${COLOURS[k]}"></i>`).join('')}</span>
-      ${won[s.id] ? '<span class="won">⭐</span>' : ''}`;
-    b.onclick = () => start(i);
-    return b;
-  }));
+  if (song) page = Math.floor(SONGS.indexOf(song) / PER_PAGE);
+  shelf();
   show('home');
 }
+function shelf() {
+  $('songs').replaceChildren(...SONGS.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((s) => {
+    const b = document.createElement('button'), n = best[speed][s.id] || 0;
+    b.className = 'song';
+    b.setAttribute('aria-label', `${s.name}, ${n} of 3 stars`);
+    b.innerHTML = `<span class="pic">${s.pic}</span><span class="name">${s.name}</span>
+      <span class="dots">${s.keys.map((_, k) => `<i style="background:${COLOURS[k]}"></i>`).join('')}</span>
+      <span class="best">${stars(n)}</span>`;
+    b.onclick = () => { if (!swiped) start(SONGS.indexOf(s)); };
+    return b;
+  }));
+  $('dots').innerHTML = Array.from({ length: PAGES }, (_, i) => `<i${i === page ? ' class="on"' : ''}></i>`).join('');
+  for (const b of speeds) {
+    const v = b.dataset.speed;
+    b.setAttribute('aria-pressed', v === speed);
+    b.setAttribute('aria-label', `${v === 'slow' ? 'Slow' : 'Faster'}, ${total(v)} stars`);
+    b.querySelector('small').textContent = `⭐ ${total(v)}`;
+  }
+}
+function turn(by) {
+  page = (page + by + PAGES) % PAGES;
+  shelf();
+}
+const speeds = [...$('speed').querySelectorAll('[data-speed]')];
 function setSpeed(v) {
   speed = v;
   store.set('speed', v);
-  for (const b of $('speed').querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed', b.dataset.speed === v);
+  shelf();
 }
 
 /* ---------- playing ---------- */
@@ -46,6 +73,8 @@ const FACE = '<svg viewBox="0 0 60 44"><g fill="#1d2b53"><circle cx="17" cy="14"
 function start(i) {
   stop();
   Sound.unlock();
+  // So the phone's own back button goes to the songs, not out of the game.
+  if (!history.state) history.pushState('play', '');
   song = SONGS[i];
   const unit = song.unit * (speed === 'fast' ? .52 : .74);
   $('keys').replaceChildren(...song.keys.map((_, k) => {
@@ -57,7 +86,7 @@ function start(i) {
   }));
   $('rider').textContent = song.pic;
   game = {
-    index: i, unit, next: 0, waited: 0, time: 0, over: false, bits: [],
+    index: i, unit, next: 0, waited: 0, onTime: 0, time: 0, over: false, bits: [],
     notes: song.notes.map((n) => ({ ...n, time: n.at * unit })),
   };
   Sound.prepare(song);
@@ -107,8 +136,9 @@ function press(lane) {
   const n = game.notes[game.next];
   if (n.lane === lane && n.time - game.time <= EARLY) {
     Sound.note(n.midi);
-    if (n.chord) Sound.chord(n.chord, game.unit);
+    if (n.chord) Sound.chord(n.chord, game.unit * song.after);
     burst(lane, box.floor - (n.time - game.time) * box.pace - box.tile / 2);
+    if (game.waited <= LATE) game.onTime++;
     game.next++;
     game.waited = 0;
     progress();
@@ -120,8 +150,12 @@ function press(lane) {
 }
 function finish() {
   game.over = true;
-  won[song.id] = 1;
-  store.set('won', won);
+  // Finishing always earns a star. Good timing earns the second and third.
+  const share = game.onTime / game.notes.length, n = share >= .85 ? 3 : share >= .5 ? 2 : 1;
+  best[speed][song.id] = Math.max(n, best[speed][song.id] || 0);
+  store.set('best', best);
+  $('earned').innerHTML = stars(n);
+  $('earned').setAttribute('aria-label', `${n} of 3 stars`);
   Sound.cheer();
   $('trophy').textContent = song.pic;
   // A short wait, so a tap meant for the last key cannot hit a button.
@@ -248,8 +282,12 @@ letters(matchMedia('(hover: hover) and (pointer: fine)').matches);
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   Sound.unlock();
-  if (!game) return;
-  if (e.key === 'Escape') return home();
+  if (!game) {
+    if (!$('home').hidden && e.key === 'ArrowRight') turn(1);
+    if (!$('home').hidden && e.key === 'ArrowLeft') turn(-1);
+    return;
+  }
+  if (e.key === 'Escape') return goHome();
   let lane = LETTERS.indexOf(e.key.toUpperCase());
   if (lane < 0 && /^[1-6]$/.test(e.key)) lane = e.key - 1;
   if (lane >= 0) {
@@ -264,32 +302,34 @@ for (const t of ['pointerup', 'touchend', 'click']) addEventListener(t, () => So
 for (const t of ['touchmove', 'gesturestart', 'gesturechange', 'wheel']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
 for (const t of ['contextmenu', 'dblclick', 'selectstart', 'dragstart']) document.addEventListener(t, (e) => e.preventDefault());
 
-$('back').onclick = home;
-$('homeBtn').onclick = home;
-for (const b of $('speed').querySelectorAll('[data-speed]')) b.onclick = () => setSpeed(b.dataset.speed);
+const goHome = () => { if (history.state) history.back(); else home(); };
+addEventListener('popstate', home);
+$('back').onclick = goHome;
+$('homeBtn').onclick = goHome;
+$('pageBack').onclick = () => turn(-1);
+$('pageNext').onclick = () => turn(1);
+// Swiping turns the page too.
+let from = null, swiped = false;
+$('home').addEventListener('pointerdown', (e) => { from = e.clientX; swiped = false; });
+$('home').addEventListener('pointerup', (e) => {
+  if (from === null) return;
+  const d = e.clientX - from;
+  from = null;
+  if (Math.abs(d) > 60) { swiped = true; turn(d < 0 ? 1 : -1); }
+});
+$('info').onclick = () => { $('clear').textContent = 'Clear stars'; $('about').hidden = false; };
+$('aboutOk').onclick = () => { $('about').hidden = true; };
+$('clear').onclick = () => {
+  if ($('clear').textContent !== 'Sure? Tap again') { $('clear').textContent = 'Sure? Tap again'; return; }
+  best = { slow: {}, fast: {} };
+  store.set('best', best);
+  shelf();
+  $('clear').textContent = 'Cleared';
+};
+for (const b of speeds) b.onclick = () => setSpeed(b.dataset.speed);
 addEventListener('resize', layout);
-setSpeed(speed);
+if (history.state) history.replaceState(null, '');
 home();
 
-/* ---------- install button (for the grown-up) ---------- */
-// Chrome and Edge offer an install prompt. iPhones do not, so show the steps there.
-const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
-const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let installPrompt = null;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  installPrompt = e;
-  $('install').hidden = false;
-});
-addEventListener('appinstalled', () => { $('install').hidden = true; });
-if (iphone && !installed && isSecureContext) $('install').hidden = false;
-$('install').onclick = async () => {
-  if (!installPrompt) { $('iphone').hidden = false; return; }
-  const p = installPrompt;
-  installPrompt = null;   // a prompt can only be used once
-  $('install').hidden = true;
-  p.prompt();
-};
-$('iphone').onclick = () => { $('iphone').hidden = true; };
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('exit').onclick = () => { location.href = '../../'; };
+if ('serviceWorker' in navigator && !('Capacitor' in window)) navigator.serviceWorker.register('../../sw.js').catch(() => {});

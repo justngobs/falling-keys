@@ -113,5 +113,5 @@ const Sound = (() => {
     if (!ctx) return;
     for (const m of new Set([...song.keys.map((k) => k + 12), ...song.chords.flatMap((c) => CHORDS[c])])) string(m);
   }
-  return { unlock, note, chord, cheer, prepare, render, get state() { return ctx ? ctx.state : 'none'; } };
+  return { unlock, note, chord, cheer, prepare, render, get ctx() { return ctx; }, get out() { return out; }, get state() { return ctx ? ctx.state : 'none'; } };
 })();
