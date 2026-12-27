@@ -2,7 +2,7 @@
   "name": "Falling Keys",
   "short_name": "Falling Keys",
   "description": "Catch the falling keys and play a song.",
-  "id": "./",
+  "id": "/falling-keys/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -1,5 +1,5 @@
 // Works offline: answer from the saved copy at once, refresh it in the background.
-const CACHE = 'falling-keys-1';
+const CACHE = 'falling-keys-2';
 const FILES = ['./', 'style.css', 'songs.js', 'sound.js', 'game.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(

@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const COLOURS = ['#ff5a5f', '#ff9f1c', '#ffd93b', '#3ecf6e', '#38a3ff', '#a66bff'];
 const LETTERS = ['A', 'S', 'D', 'F', 'G', 'H'];
-const EARLY = .75;          // a key can be caught this many seconds before it lands
+const EARLY = .6;           // a key can be caught this many seconds before it lands
 const HINT_AFTER = 1.5;     // seconds a landed key waits before the hand shows up
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -37,7 +37,7 @@ function home() {
 function setSpeed(v) {
   speed = v;
   store.set('speed', v);
-  for (const b of $('speed').children) b.setAttribute('aria-pressed', b.dataset.speed === v);
+  for (const b of $('speed').querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed', b.dataset.speed === v);
 }
 
 /* ---------- playing ---------- */
@@ -47,7 +47,7 @@ function start(i) {
   stop();
   Sound.unlock();
   song = SONGS[i];
-  const unit = song.unit * (speed === 'fast' ? .68 : 1);
+  const unit = song.unit * (speed === 'fast' ? .52 : .74);
   $('keys').replaceChildren(...song.keys.map((_, k) => {
     const d = document.createElement('div');
     d.className = 'key';
@@ -60,6 +60,7 @@ function start(i) {
     index: i, unit, next: 0, waited: 0, time: 0, over: false, bits: [],
     notes: song.notes.map((n) => ({ ...n, time: n.at * unit })),
   };
+  Sound.prepare(song);
   show('play');
   layout();
   game.time = -box.fall;
@@ -91,7 +92,7 @@ function layout() {
     return { x: r.left, w: r.width, mid: r.left + r.width / 2 };
   });
   // Tall screens get a longer fall, so the keys move at a similar gentle pace.
-  const fall = Math.min(4.2, Math.max(2.6, floor / 130));
+  const fall = Math.min(3.1, Math.max(1.9, floor / 190));
   const shortest = Math.min(...game.notes.slice(1).map((n, i) => n.time - game.notes[i].time));
   const pace = floor / fall;
   box = { w, h, floor, lanes, fall, pace, tile: Math.min(lanes[0].w * .95, 120, pace * shortest * .9) };
@@ -106,7 +107,7 @@ function press(lane) {
   const n = game.notes[game.next];
   if (n.lane === lane && n.time - game.time <= EARLY) {
     Sound.note(n.midi);
-    if (n.chord) Sound.chord(n.chord);
+    if (n.chord) Sound.chord(n.chord, game.unit);
     burst(lane, box.floor - (n.time - game.time) * box.pace - box.tile / 2);
     game.next++;
     game.waited = 0;
@@ -265,9 +266,30 @@ for (const t of ['contextmenu', 'dblclick', 'selectstart', 'dragstart']) documen
 
 $('back').onclick = home;
 $('homeBtn').onclick = home;
-for (const b of $('speed').children) b.onclick = () => setSpeed(b.dataset.speed);
+for (const b of $('speed').querySelectorAll('[data-speed]')) b.onclick = () => setSpeed(b.dataset.speed);
 addEventListener('resize', layout);
 setSpeed(speed);
 home();
+
+/* ---------- install button (for the grown-up) ---------- */
+// Chrome and Edge offer an install prompt. iPhones do not, so show the steps there.
+const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('install').hidden = false;
+});
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+if (iphone && !installed && isSecureContext) $('install').hidden = false;
+$('install').onclick = async () => {
+  if (!installPrompt) { $('iphone').hidden = false; return; }
+  const p = installPrompt;
+  installPrompt = null;   // a prompt can only be used once
+  $('install').hidden = true;
+  p.prompt();
+};
+$('iphone').onclick = () => { $('iphone').hidden = true; };
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

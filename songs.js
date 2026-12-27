@@ -1,6 +1,6 @@
 // Traditional, public-domain children's songs.
 // notes: "pitch:length" in units. chords: one for every 2 units.
-// unit: seconds for one unit at turtle speed.
+// unit: seconds for one unit before the turtle or rabbit speed in game.js.
 const SONGS = [
   { id: 'rain', name: 'Rain, Rain', pic: '☔', unit: .68,
     notes: 'G4:2 E4:2 G4 G4 E4:2 G4 G4 E4 A4 G4 G4 E4:2 G4 G4 E4 A4 G4 G4 E4:2 G4:2 E4:2 G4 G4 E4:2',
