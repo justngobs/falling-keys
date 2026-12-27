@@ -1,3 +1,6 @@
+@font-face { font-family: "Sunny Text"; src: url("../../fonts/fredoka.woff") format("woff2"); font-weight: 300 700; font-display: swap; }
+/* The same pictures on every phone. Apple devices use their own. */
+@font-face { font-family: "Sunny Emoji"; src: url("../../fonts/emoji.woff") format("woff2") tech(color-COLRv1); font-display: swap; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body {
@@ -8,7 +11,8 @@ html, body {
 body {
   background: linear-gradient(#4db5ff, #a9e2ff 60%, #e2f8ff);
   color: #1d2b53;
-  font-family: ui-rounded, "Arial Rounded MT Bold", "Nunito", "Segoe UI", system-ui, sans-serif;
+  font-family: "Sunny Text", "Sunny Emoji", ui-rounded, "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+  font-weight: 500;
 }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
 button:focus-visible { outline: 5px solid #1d2b53; outline-offset: 3px; }
@@ -19,7 +23,6 @@ button:focus-visible { outline: 5px solid #1d2b53; outline-offset: 3px; }
 
 /* scenery */
 .scenery { position: absolute; inset: 0; overflow: hidden; }
-.sun { position: absolute; top: 5vmin; right: 5vmin; width: 20vmin; height: 20vmin; border-radius: 50%; background: #ffe066; box-shadow: 0 0 0 3vmin #ffe06655, 0 0 0 6vmin #ffe06630; }
 .cloud { position: absolute; width: 26vmin; height: 8vmin; border-radius: 8vmin; background: #fff; opacity: .75; animation: drift 60s linear infinite; }
 .cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: #fff; }
 .cloud::before { width: 12vmin; height: 12vmin; left: 4vmin; bottom: 1vmin; }
@@ -34,8 +37,8 @@ button:focus-visible { outline: 5px solid #1d2b53; outline-offset: 3px; }
 #home { display: flex; flex-direction: column; align-items: center; }
 #home:not([hidden]) { display: flex; }
 h1 { flex: none; font-size: min(11vw, 8vh); line-height: 1; padding: 2.5vh 0 0; color: #fff; text-shadow: 0 .06em 0 #1d2b5399; }
-#info, #exit { position: absolute; z-index: 2; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; font-size: 24px; opacity: .9; }
-#exit { left: calc(8px + env(safe-area-inset-left)); } #info { right: calc(8px + env(safe-area-inset-right)); }
+#exit { position: absolute; z-index: 2; top: calc(8px + env(safe-area-inset-top)); width: 48px; height: 48px; font-size: 27px; }
+#exit { left: calc(8px + env(safe-area-inset-left)); }
 #shelf {
   flex: 1; min-height: 0; width: 100%; max-width: 1200px; max-height: 1000px; margin: auto; padding: 1.5vh 3vw;
   display: grid; gap: 1vh 2vw; align-items: center; justify-items: center;
@@ -43,7 +46,7 @@ h1 { flex: none; font-size: min(11vw, 8vh); line-height: 1; padding: 2.5vh 0 0; 
 }
 #pageBack { grid-area: back; } #pageNext { grid-area: next; } #dots { grid-area: dots; display: flex; gap: 10px; }
 #dots i { width: 14px; height: 14px; border-radius: 50%; background: #ffffff90; border: 2px solid #1d2b5355; } #dots i.on { background: #ffd21f; border-color: #1d2b53; }
-.round.arrow { width: clamp(48px, 9vh, 84px); height: clamp(48px, 9vh, 84px); font-size: min(4.4vh, 36px); font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif; background: #ffd21f; }
+.round.arrow { width: clamp(48px, 9vh, 84px); height: clamp(48px, 9vh, 84px); font-size: min(4.4vh, 36px); background: #ffd21f; }
 #songs {
   grid-area: songs; width: 100%; height: 100%; min-height: 0;
   display: grid; gap: min(3vw, 1.8vh); grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
@@ -58,20 +61,16 @@ h1 { flex: none; font-size: min(11vw, 8vh); line-height: 1; padding: 2.5vh 0 0; 
 .dots { display: flex; gap: min(1vw, .7vh); }
 .dots i { width: min(3vw, 1.6vh); height: min(3vw, 1.6vh); border-radius: 30%; }
 .best { font-size: min(5.4vw, 2.7vh); line-height: 1.15; }
-.off { filter: grayscale(1); opacity: .25; }
+.off { filter: grayscale(1); opacity: .45; }
 #speed { flex: none; display: flex; gap: 4vw; padding: 0 0 1.8vh; }
 #speed button { min-width: 72px; height: 11vh; min-height: 56px; max-height: 104px; padding: 0 1.6vh; font-size: min(5vh, 46px); line-height: 1.1; border-radius: 24px; background: #ffffff90; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #speed button[aria-pressed=true] { background: #fff; box-shadow: 0 0 0 5px #ffd21f; }
 #speed small { font-size: min(2.7vh, 22px); font-weight: 800; line-height: 1.2; white-space: nowrap; }
-.sheet { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #1d2b53b0; }
-.sheet div { width: min(92vw, 460px); max-height: 96vh; padding: 16px 20px; border-radius: 28px; background: #fff; text-align: center; font-size: clamp(14px, 2.5vh, 19px); line-height: 1.35; }
-.sheet p { margin-top: .6em; } .sheet h2 { font-size: 1.3em; }
-.sheet button { margin-top: .8em; min-width: 120px; min-height: 48px; padding: 0 16px; border-radius: 26px; background: #e6ebf5; font-weight: 700; } .sheet button.go { background: #ffd21f; }
 
 /* play */
 #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
 #top { position: absolute; z-index: 3; left: calc(10px + env(safe-area-inset-left)); right: calc(14px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 14px; pointer-events: none; }
-.round { flex: none; width: 52px; height: 52px; font-size: 28px; line-height: 1; border-radius: 50%; background: #ffffffd9; pointer-events: auto; display: grid; place-items: center; }
+.round { flex: none; width: 52px; height: 52px; font-size: 28px; line-height: 1; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #1d2b5333; pointer-events: auto; display: grid; place-items: center; }
 #track { position: relative; flex: 1; max-width: 700px; margin: 0 auto; height: 14px; border-radius: 9px; background: #ffffff99; }
 #fill { height: 100%; width: 0; border-radius: 9px; background: #ffb52e; transition: width .3s; }
 #rider, #goal { position: absolute; top: 50%; translate: -50% -50%; font-size: 30px; line-height: 1; }
@@ -111,3 +110,5 @@ h1 { flex: none; font-size: min(11vw, 8vh); line-height: 1; padding: 2.5vh 0 0; 
   #speed button { height: 15vh; flex-direction: row; gap: 6px; font-size: min(7vh, 46px); } #speed small { font-size: min(4.4vh, 22px); }
 }
 @media (prefers-reduced-motion: reduce) { .cloud, #trophy { animation: none; } .cloud { left: 20%; } .c2 { left: 60%; } .c3 { left: 5%; } }
+.icon { width: 1em; height: 1em; display: block; }
+.calm .cloud { animation: none; left: 20%; } .calm .c2 { left: 60%; } .calm .c3 { left: 5%; } 

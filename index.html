@@ -13,43 +13,59 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/fredoka.woff" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="hub.css">
 </head>
 <body>
 <div class="scenery" aria-hidden="true">
-  <div class="sun"></div>
   <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
   <div class="hill h1"></div><div class="hill h2"></div>
 </div>
 <main class="screen">
   <header>
-    <button id="back" class="round" aria-label="Back" hidden>🏠</button>
-    <button id="info" class="round" aria-label="For grown-ups">ℹ️</button>
+    <button id="back" class="round" aria-label="Back" data-icon="home" hidden></button>
+    <button id="info" class="round soft" aria-label="For grown-ups" data-icon="grown"></button>
     <h1 id="title">Sunny Games</h1>
-    <button id="install" hidden>📲 Install</button>
+    <button id="install" hidden aria-label="Install">📲<span> Install</span></button>
+    <button id="book" class="badge" aria-label="My stickers">🏅<b id="have">0</b></button>
   </header>
+  <section id="hello">
+    <button id="sunny" aria-label="Say hello to Sunny" data-sunny></button>
+    <button id="now"><span class="pic"></span><span class="words"><small></small><b></b></span><span class="round go" data-icon="play"></span></button>
+  </section>
   <div id="tiles"></div>
   <footer id="pager" hidden>
-    <button id="prev" class="round arrow" aria-label="Games before">◀</button>
+    <button id="prev" class="round arrow" aria-label="Page before" data-icon="left"></button>
     <div id="dots" aria-hidden="true"></div>
-    <button id="next" class="round arrow" aria-label="More games">▶</button>
+    <button id="next" class="round arrow" aria-label="Next page" data-icon="right"></button>
   </footer>
 </main>
-<div id="about" class="sheet" hidden role="dialog" aria-label="For grown-ups">
+<div id="gate" class="sheet" hidden role="dialog" aria-label="Ask a grown-up">
   <div>
+    <h2>Ask a grown-up</h2>
+    <p id="sum"></p>
+    <p id="answers"></p>
+    <button class="shut">Back</button>
+  </div>
+</div>
+<div id="about" class="sheet" hidden role="dialog" aria-label="For grown-ups">
+  <div class="scrolls">
     <h2>For grown-ups</h2>
     <p id="count"></p>
-    <p><b>Privacy:</b> nothing is collected. No accounts, ads or tracking. Stars are kept only on this device.</p>
-    <p>The voice is Kokoro, an open-source voice.</p>
-    <p>Open it once with internet. After that every game works offline.</p>
-    <button id="clear" class="go plain">Clear all stars</button>
-    <button class="go">OK</button>
+    <h3>Show games for</h3>
+    <p id="ages" class="chips"></p>
+    <h3>Sound</h3>
+    <p class="chips"><button id="voice" role="switch">Voice</button><button id="sounds" role="switch">Music and sounds</button></p>
+    <p class="quiet"><b>Privacy:</b> nothing is collected. No accounts, ads, purchases or tracking. Stars stay on this device. <a href="privacy.html">Privacy policy</a></p>
+    <p class="chips"><button id="clear">Clear all stars</button><button class="go shut">Done</button></p>
   </div>
 </div>
 <div id="iphone" class="sheet" hidden role="dialog" aria-label="How to install">
-  <div><p class="pic">📲</p><p>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p><button class="go">OK</button></div>
+  <div><p class="pic">📲</p><p>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p><button class="go shut">OK</button></div>
 </div>
 <script src="games.js"></script>
+<script src="games/falling-keys/sound.js"></script>
+<script src="ui.js"></script>
 <script src="hub.js"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ const LIST = {
     ['rain-music', 'Rain Music', '🌧️', 3, 'Raindrops play notes wherever they land.'],
     ['name-that-tune', 'Name That Tune', '🎧', 5, 'Hear a song and pick its picture.'],
     ['dance-freeze', 'Dance and Freeze', '💃', 3, 'Dance to the music. Freeze when it stops!'],
-    ['xylophone', 'Rainbow Xylophone', '🌈', 3, 'A free-play xylophone with coloured bars.'],
+    ['xylophone', 'Rainbow Xylophone', '🌈', 3, 'Tap the rainbow bars and play a tune.'],
     ['loud-or-quiet', 'Loud or Quiet?', '📣', 4, 'Sort sounds from quiet mouse to loud lion.'],
     ['robot-band', 'Robot Band', '🤖', 5, 'Switch robots on and off to mix a song.'],
   ],
@@ -79,7 +79,7 @@ const LIST = {
     ['colour-quiz', 'Colour Quiz', '🟣', 3, 'Find the colour.'],
     ['flags-quiz', 'Flags of the World', '🌍', 7, 'Which country has this flag?'],
     ['space-quiz', 'Space Quiz', '🪐', 6, 'Planets, stars and rockets.'],
-    ['dinosaur-quiz', 'Dinosaur Quiz', '🦖', 5, 'Big ones, small ones and ones with horns.'],
+    ['dinosaur-quiz', 'Dinosaur Quiz', '🦖', 5, 'What do you know about dinosaurs?'],
     ['body-quiz', 'My Body', '🦶', 4, 'Where are your knees? What do ears do?'],
     ['food-quiz', 'Where Food Comes From', '🥕', 5, 'Does it grow on a tree or under the ground?'],
     ['ocean-quiz', 'Under the Sea', '🐙', 5, 'Meet whales, crabs and octopuses.'],
@@ -131,14 +131,16 @@ const LIST = {
   ],
 };
 
+// Free play: no end and no score. A minute of it earns the sticker.
+const FREE = 'free-drawing mirror-drawing colouring-book sticker-scene fireworks sand-art make-a-face drum-kit animal-choir xylophone beat-maker rain-music robot-band dress-up'.split(' ');
 // The Android app has all the files inside it, so it needs no install button and no service worker.
 const IN_APP = typeof window !== 'undefined' && ('Capacitor' in window || / SunnyGamesApp\//.test(navigator.userAgent));
 const GAMES = Object.entries(LIST).flatMap(([cat, games]) =>
   games.map(([id, name, pic, age, about, own]) => ({ id, name, pic, age, about, cat, code: own ? null : cat, url: own || `play/?${id}` })));
 
 const SHARED = [
-  './', 'hub.css', 'hub.js', 'games.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  './', 'hub.css', 'hub.js', 'ui.js', 'games.js', 'privacy.html', 'fonts/fredoka.woff', 'fonts/emoji.woff', 'fonts/licence.txt', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   ...['', 'style.css', 'songs.js', 'sound.js', 'game.js'].map((f) => `games/falling-keys/${f}`),
   'play/', 'play/play.css', 'play/kit.js', ...CATEGORIES.map((c) => `play/${c.id}.js`),
-  ...['common', ...CATEGORIES.map((c) => c.id)].flatMap((v) => [`voice/${v}.json`, `voice/${v}.bin`]),
+  ...['home', 'common', ...CATEGORIES.map((c) => c.id)].flatMap((v) => [`voice/${v}.json`, `voice/${v}.bin`]),
 ];

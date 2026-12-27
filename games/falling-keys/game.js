@@ -296,12 +296,6 @@ addEventListener('keydown', (e) => {
   }
   if (e.key.length === 1 || e.key.startsWith('Arrow')) e.preventDefault();
 });
-// iPhones only allow sound from the end of a tap.
-for (const t of ['pointerup', 'touchend', 'click']) addEventListener(t, () => Sound.unlock(), { passive: true });
-// No scrolling, pinching, double-tap zoom or long-press menus.
-for (const t of ['touchmove', 'gesturestart', 'gesturechange', 'wheel']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
-for (const t of ['contextmenu', 'dblclick', 'selectstart', 'dragstart']) document.addEventListener(t, (e) => e.preventDefault());
-
 const goHome = () => { if (history.state) history.back(); else home(); };
 addEventListener('popstate', home);
 $('back').onclick = goHome;
@@ -317,19 +311,11 @@ $('home').addEventListener('pointerup', (e) => {
   from = null;
   if (Math.abs(d) > 60) { swiped = true; turn(d < 0 ? 1 : -1); }
 });
-$('info').onclick = () => { $('clear').textContent = 'Clear stars'; $('about').hidden = false; };
-$('aboutOk').onclick = () => { $('about').hidden = true; };
-$('clear').onclick = () => {
-  if ($('clear').textContent !== 'Sure? Tap again') { $('clear').textContent = 'Sure? Tap again'; return; }
-  best = { slow: {}, fast: {} };
-  store.set('best', best);
-  shelf();
-  $('clear').textContent = 'Cleared';
-};
 for (const b of speeds) b.onclick = () => setSpeed(b.dataset.speed);
 addEventListener('resize', layout);
 if (history.state) history.replaceState(null, '');
 home();
 
-$('exit').onclick = () => { location.href = '../../'; };
-if ('serviceWorker' in navigator && !('Capacitor' in window) && !/ SunnyGamesApp\//.test(navigator.userAgent)) navigator.serviceWorker.register('../../sw.js').catch(() => {});
+$('exit').onclick = () => UI.leave('music');
+window.goBack = () => { if ($('home').hidden) goHome(); else UI.leave('music'); return true; };   // the phone's back button
+UI.save('sg.last', 'falling-keys');

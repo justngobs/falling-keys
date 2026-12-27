@@ -1,3 +1,6 @@
+@font-face { font-family: "Sunny Text"; src: url("fonts/fredoka.woff") format("woff2"); font-weight: 300 700; font-display: swap; }
+/* The same pictures on every phone. Apple devices use their own. */
+@font-face { font-family: "Sunny Emoji"; src: url("fonts/emoji.woff") format("woff2") tech(color-COLRv1); font-display: swap; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body {
@@ -8,7 +11,8 @@ html, body {
 body {
   background: linear-gradient(#4db5ff, #a9e2ff 60%, #e2f8ff);
   color: #1d2b53;
-  font-family: ui-rounded, "Arial Rounded MT Bold", "Nunito", "Segoe UI", system-ui, sans-serif;
+  font-family: "Sunny Text", "Sunny Emoji", ui-rounded, "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+  font-weight: 500;
 }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
 button:focus-visible { outline: 5px solid #1d2b53; outline-offset: 3px; }
@@ -19,6 +23,7 @@ button:focus-visible { outline: 5px solid #1d2b53; outline-offset: 3px; }
 
 /* scenery */
 .scenery { position: absolute; inset: 0; overflow: hidden; }
+/* the sun is Sunny on the home screen, and plain in the games */
 .sun { position: absolute; top: 5vmin; right: 5vmin; width: 20vmin; height: 20vmin; border-radius: 50%; background: #ffe066; box-shadow: 0 0 0 3vmin #ffe06655, 0 0 0 6vmin #ffe06630; }
 .cloud { position: absolute; width: 26vmin; height: 8vmin; border-radius: 8vmin; background: #fff; opacity: .75; animation: drift 60s linear infinite; }
 .cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: #fff; }
@@ -30,38 +35,78 @@ button:focus-visible { outline: 5px solid #1d2b53; outline-offset: 3px; }
 .h1 { width: 110%; height: 50%; left: -35%; bottom: -26%; background: #8bdc6b; }
 .h2 { width: 110%; height: 46%; right: -35%; bottom: -26%; background: #6fcb58; }
 
-.round { flex: none; width: 48px; height: 48px; font-size: 25px; line-height: 1; border-radius: 50%; background: #ffffffd9; display: grid; place-items: center; }
-.round.arrow { width: clamp(48px, 9vh, 84px); height: clamp(48px, 9vh, 84px); font-size: min(4.4vh, 36px); font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif; background: #ffd21f; }
-.screen { display: flex; flex-direction: column; }
-header { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 64px; }
-h1 { flex: 1; min-width: 0; text-align: center; font-size: min(8.2vw, 7vh, 64px); line-height: 1.1; white-space: nowrap; color: #fff; text-shadow: 0 .06em 0 #1d2b5399; }
-#install { flex: none; min-height: 48px; padding: 0 14px; border-radius: 24px; background: #ffd21f; font-weight: 700; font-size: 16px; }
+.icon { width: 1em; height: 1em; display: block; }
+.round { flex: none; width: 48px; height: 48px; font-size: 27px; line-height: 1; border-radius: 50%; background: #fff; color: #1d2b53; display: grid; place-items: center; box-shadow: 0 3px 0 #1d2b5333; }
+.round:active, .tile:active, .sticker:active, #now:active, .badge:active { transform: translateY(3px); }
+.round.soft { background: #ffffffb0; box-shadow: none; }
+.round.arrow { width: clamp(48px, 9vh, 84px); height: clamp(48px, 9vh, 84px); font-size: min(5.6vh, 46px); background: #ffd21f; }
+.round.go { background: #ffd21f; }
+.screen { display: flex; flex-direction: column; animation: appear .25s; }
+@keyframes appear { from { opacity: 0; } }
+header { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 64px; }
+h1 { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-size: min(8vw, 6.500vh, 60px); line-height: 1.1; white-space: nowrap; color: #fff; text-shadow: 0 .06em 0 #1d2b5399; }
+#install { flex: none; min-height: 48px; padding: 0 12px; border-radius: 24px; background: #ffd21f; font-weight: 600; font-size: 15px; white-space: nowrap; }
+@media (max-width: 620px) and (orientation: portrait) { #install span { display: none; } header:has(#install:not([hidden])) h1 { font-size: 6.2vw; } }
+.badge { flex: none; min-width: 48px; height: 48px; padding: 0 10px 0 6px; white-space: nowrap; border-radius: 24px; background: #fff; box-shadow: 0 3px 0 #1d2b5333; display: flex; align-items: center; gap: 3px; font-size: 24px; line-height: 1; } .badge b { font-size: 18px; font-weight: 700; }
+
+/* Sunny and what to play now */
+#hello { flex: none; display: flex; align-items: center; justify-content: center; gap: 2vw; width: 100%; max-width: 760px; height: 17vh; margin: 0 auto; padding: 0 3vw; }
+#sunny { flex: none; height: 100%; aspect-ratio: 1; background: none; }
+.sunny { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.sunny svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.sunny .rays { animation: turn 40s linear infinite; will-change: transform; }
+.sunny .eyes { transform-origin: 100px 94px; } .blinks .eyes { transform: scaleY(.1); }
+.sunny .mouth { transform-origin: 100px 114px; }
+#sunny.talks .mouth { animation: talk .22s ease-in-out infinite alternate; } #sunny.hop { animation: hop .5s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes talk { from { transform: scaleY(.45); } } @keyframes hop { 40% { transform: translateY(-14%) scale(1.06); } }
+#now { position: relative; flex: 1; min-width: 0; height: min(84%, 130px); border-radius: 26px; background: #fff; box-shadow: 0 4px 0 #1d2b5333; display: flex; align-items: center; gap: 2vw; padding: 0 12px; text-align: left; }
+#now::before { content: ""; position: absolute; left: -9px; top: 50%; width: 20px; height: 20px; background: #fff; border-radius: 4px; transform: translateY(-50%) rotate(45deg); }
+#now .pic { flex: none; font-size: min(13vw, 8vh); line-height: 1.1; position: relative; } #now .words { flex: 1; min-width: 0; display: flex; flex-direction: column; } #now small { font-size: min(3.600vw, 2.200vh, 20px); opacity: .75; } #now b { font-size: min(5vw, 3vh, 30px); line-height: 1.1; font-weight: 700; text-wrap: balance; }
+#now .go { width: min(13vw, 8vh, 64px); height: min(13vw, 8vh, 64px); font-size: min(7.500vw, 4.600vh, 38px); animation: beat 1.4s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.1); } }
+
 #tiles { flex: 1; min-height: 0; width: 100%; max-width: 1200px; max-height: 1000px; margin: auto; display: grid; gap: min(2.4vw, 1.8vh); padding: 1vh 3vw 2vh; }
 #tiles.cats { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
 #tiles.games { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
-.tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: min(6vw, 4vh); background: var(--c, #fff); box-shadow: 0 .8vmin 0 #1d2b5333; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; padding: 0 4px; }
-.tile:active { transform: translateY(.6vmin); }
+#tiles.stickers { grid-template: repeat(5, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); }
+.tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: min(6vw, 4vh); background: #fff; box-shadow: 0 .8vmin 0 #1d2b5333; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; padding: 0 4px; }
 .tile .pic { font-size: min(14vw, 8.5vh); line-height: 1.1; }
-.tile .name { max-width: 100%; font-size: min(3.9vw, 2.3vh, 28px); line-height: 1.15; font-weight: 700; text-align: center; text-wrap: balance; }
-.cats .tile { color: #fff; } .cats .name { font-size: min(4.3vw, 2.7vh, 30px); text-shadow: 0 1px 3px #0006; }
-.cats .ready { background: #fff; color: #1d2b53; } .cats .ready .name { text-shadow: none; }
-.tile.later { background: #ffffffa8; } .tile.later .pic { filter: grayscale(.6); opacity: .55; } .tile.later .name { opacity: .8; }
-.tile .flag { position: absolute; top: 5px; right: 8px; font-size: min(4.6vw, 2.8vh); }
+.tile .name { max-width: 100%; font-size: min(4.2vw, 2.4vh, 28px); line-height: 1.15; font-weight: 600; text-align: center; text-wrap: balance; }
+.cats .tile { color: #fff; background: var(--c); box-shadow: 0 .8vmin 0 #1d2b5333, inset 0 .7vmin 0 #ffffff40; } .cats .pic { font-size: min(13vw, 7.2vh); } .cats .name { font-size: min(4.6vw, 2.8vh, 32px); text-shadow: 0 1px 3px #0006; }
+.cats .gift { background: #fff; color: #1d2b53; } .cats .gift .name { text-shadow: none; } .gift .pic { animation: beat 1.8s ease-in-out infinite; }
+/* each shelf wears the colour of its door */
+.shelf h1 { flex: 0 1 auto; margin: 0 auto; padding: .12em .6em; border-radius: 1em; background: var(--c); font-size: min(5.800vw, 5.500vh, 50px); text-shadow: 0 1px 3px #0006; box-shadow: 0 3px 0 #1d2b5333; }
+.games .tile { border: min(1vw, .6vh) solid var(--c); }
+.tile .flag { display: flex; gap: 2px; font-size: min(3.800vw, 2.2vh, 26px); line-height: 1.1; } .tile .flag i { font-style: normal; filter: grayscale(1); opacity: .45; } .tile .flag i.on { filter: none; opacity: 1; }
+.sticker { min-width: 0; min-height: 0; overflow: hidden; border-radius: min(5vw, 3vh); background: #ffffff70; display: grid; place-items: center; } .sticker .pic { font-size: min(13vw, 7.500vh); line-height: 1.1; filter: grayscale(1) opacity(.32); }
+.sticker.got { background: #fff; box-shadow: 0 .6vmin 0 #1d2b5333; } .sticker.got .pic { filter: none; }
 footer { flex: none; display: flex; align-items: center; justify-content: space-between; width: min(84vw, 520px); margin: 0 auto; padding-bottom: 1.6vh; }
 #dots { display: flex; gap: 10px; }
 #dots i { width: 14px; height: 14px; border-radius: 50%; background: #ffffff90; border: 2px solid #1d2b5355; } #dots i.on { background: #ffd21f; border-color: #1d2b53; }
-.sheet { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #1d2b53b0; }
-.sheet div { width: min(92vw, 460px); max-height: 96vh; padding: 16px 20px; border-radius: 28px; background: #fff; text-align: center; font-size: clamp(14px, 2.5vh, 19px); line-height: 1.35; }
-.sheet p { margin-top: .6em; } .sheet h2 { font-size: 1.3em; }
-.sheet button { margin-top: .8em; min-width: 120px; min-height: 48px; padding: 0 16px; border-radius: 26px; background: #e6ebf5; font-weight: 700; } .sheet button.go { background: #ffd21f; }
 
-.sheet .pic { font-size: 3.4em; line-height: 1.15; margin: 0; } .sheet .tag { font-weight: 700; }
+.sheet { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #1d2b53b0; animation: appear .2s; }
+.sheet div { width: min(94vw, 480px); max-height: 96vh; padding: 16px 18px; border-radius: 28px; background: #fff; text-align: center; font-size: clamp(15px, 2.4vh, 19px); line-height: 1.35; }
+.scrolls { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.sheet p { margin-top: .5em; } .sheet h2 { font-size: 1.4em; font-weight: 700; } .sheet h3 { margin-top: .7em; font-size: 1em; font-weight: 600; }
+.sheet button { min-width: 48px; min-height: 48px; padding: 0 16px; border-radius: 24px; background: #e6ebf5; font-weight: 600; } .sheet button.go { background: #ffd21f; min-width: 110px; }
+.sheet > div > button { margin-top: .8em; min-width: 120px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .chips [aria-pressed=true] { background: #1d2b53; color: #fff; }
+.chips [role=switch]::after { content: "Off"; margin-left: 8px; padding: 2px 9px; border-radius: 12px; background: #fff; font-size: .85em; } .chips [aria-checked=true]::after { content: "On"; background: #1d7a43; color: #fff; }
+.quiet { font-size: .88em; } .sheet a { color: #0b5cad; display: inline-block; padding: 6px 0; }
+#sum { font-size: 1.7em; font-weight: 700; } #answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } #answers button { min-height: 56px; font-size: 1.3em; }
+.sheet .pic { font-size: 3.4em; line-height: 1.15; margin: 0; }
 
 @media (orientation: landscape) {
-  header { min-height: 56px; padding: 4px 10px; } h1 { font-size: min(9vh, 64px); }
-  #tiles.games { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
-  .cats .tile { flex-direction: row; gap: min(1.4vw, 16px); } .cats .pic { font-size: min(7vw, 13vh, 110px); } .cats .name { font-size: min(2.8vw, 5.4vh, 34px); }
-  .games .pic { font-size: min(9vw, 15vh); } .games .name { font-size: min(2.2vw, 4.4vh, 28px); } .tile .flag { font-size: min(3vw, 5vh); }
-  .round.arrow { width: clamp(48px, 12vh, 80px); height: clamp(48px, 12vh, 80px); font-size: min(6vh, 36px); }
+  header { min-height: 56px; padding: 4px 10px; } h1 { font-size: min(9vh, 60px); } .shelf h1 { font-size: min(7.500vh, 46px); }
+  #tiles.games { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); } #tiles.stickers { grid-template: repeat(4, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); }
+  .front .screen { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 36%) minmax(0, 1fr); } .front header { grid-column: 1 / 3; } .front #tiles { height: 100%; }
+  #hello { flex-direction: column; height: auto; min-height: 0; align-self: stretch; padding: 1vh 0 2vh 2.5vw; } #sunny { flex: 1 1 0; min-height: 0; height: auto; max-width: 100%; }
+  #now { flex: none; width: 100%; height: 26vh; max-height: 170px; } #now::before { left: 50%; top: -9px; transform: translateX(-50%) rotate(45deg); }
+  #now .pic { font-size: min(6vw, 13vh); } #now small { font-size: min(1.8vw, 4vh, 20px); } #now b { font-size: min(2.500vw, 5.600vh, 28px); } #now .go { width: min(5.500vw, 13vh, 64px); height: min(5.500vw, 13vh, 64px); font-size: min(3.200vw, 7.500vh, 38px); }
+  .cats .tile { gap: 0; } .cats .pic { font-size: min(5.500vw, 11vh, 110px); } .cats .name { font-size: min(2.300vw, 5.200vh, 32px); }
+  .games .pic { font-size: min(9vw, 15vh); } .games .name { font-size: min(2.2vw, 4.6vh, 28px); } .tile .flag { font-size: min(2.200vw, 4.300vh, 26px); } .sticker .pic { font-size: min(8vw, 12vh); }
+  .round.arrow { width: clamp(48px, 12vh, 80px); height: clamp(48px, 12vh, 80px); font-size: min(7.500vh, 44px); }
 }
-@media (prefers-reduced-motion: reduce) { .cloud { animation: none; left: 20%; } .c2 { left: 60%; } .c3 { left: 5%; } }
+@media (prefers-reduced-motion: reduce) { .cloud { animation: none; left: 20%; } .c2 { left: 60%; } .c3 { left: 5%; } .sunny *, .go, .gift .pic { animation: none !important; } }
+.calm .cloud { animation: none; left: 20%; } .calm .c2 { left: 60%; } .calm .c3 { left: 5%; } .calm .rays, .calm #now .go, .calm .gift .pic { animation: none; } 

@@ -5,10 +5,12 @@
 const RUN = {}, LINES = {};
 function game(id, run, lines = []) { RUN[id] = run; LINES[id] = lines; }
 
+// What the start screen of a game says.
+const intro = (g) => `${g.name.replace(/[?!]$/, '')}. ${g.about}`;
 const NUM = (n) => String(n);
 const PRAISE = ['Well done!', 'Super!', 'Yes!', 'You did it!', 'Great!', 'Lovely!'];
 const NEARLY = ['Nearly. Try again!', 'Not that one. Have another go!'];
-LINES.common = [...PRAISE, ...NEARLY, 'Hooray! You finished!', ...Array.from({ length: 101 }, (_, n) => NUM(n)),
+LINES.common = [...PRAISE, ...NEARLY, 'Hooray! You finished!', 'You got a new sticker!', ...Array.from({ length: 101 }, (_, n) => NUM(n)),
   ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'plus', 'take away', 'times', 'What is'];
 
 const K = (() => {
@@ -60,46 +62,30 @@ const K = (() => {
   }
   const redo = (e, cls) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); };
 
-  /* ---------- voice: recorded beforehand with Kokoro, an open-source voice ---------- */
-  const packs = {}, clips = new Map();
-  let speaking = 0, source = null;
-  const missing = new Set();
-  async function load(name) {
-    const [index, bytes] = await Promise.all([fetch(`../voice/${name}.json`).then((r) => r.json()), fetch(`../voice/${name}.bin`).then((r) => r.arrayBuffer())]);
-    packs[name] = { index, bytes };
-  }
-  async function clip(text) {
-    if (clips.has(text)) return clips.get(text);
-    for (const { index, bytes } of Object.values(packs)) {
-      const at = index[text];
-      if (at) {
-        const c = await Sound.ctx.decodeAudioData(bytes.slice(at[0], at[0] + at[1]));
-        clips.set(text, c);
-        return c;
-      }
-    }
-    missing.add(text);
-    return null;
-  }
-  function hush() { speaking++; if (source) { try { source.stop(); } catch {} source = null; } }
-  async function say(...texts) {
-    hush();
-    const mine = speaking;
-    for (const t of texts.flat()) {
-      const c = Sound.ctx ? await clip(String(t)).catch(() => null) : null;
-      if (mine !== speaking) return;
-      if (!c) continue;
-      source = Sound.ctx.createBufferSource();
-      source.buffer = c;
-      const g = Sound.ctx.createGain();
-      g.gain.value = 1.5;
-      source.connect(g).connect(Sound.ctx.destination);
-      source.start();
-      await new Promise((ok) => setTimeout(ok, c.duration * 1000 + 40));
-      if (mine !== speaking) return;
-    }
-  }
+  /* ---------- voice and help ---------- */
+  const say = (...t) => UI.say(...t), hush = () => UI.hush();
   function ask(...texts) { asked = texts.flat(); return say(...asked); }
+  // When nobody has touched the screen for a while, the question is asked again. After that a hand shows what to do.
+  let touched = 0, nudges = 0, show = null, hands = null;
+  function rest() { touched = performance.now(); nudges = 0; if (hands) { hands.cancel(); hands = null; } $('hand').hidden = true; }
+  function nudge() {
+    if (performance.now() - touched < (nudges ? 9000 : 11000) || document.hidden || !$('end').hidden) return;
+    touched = performance.now();
+    nudges++;
+    if (nudges < 4 && asked.length) say(...asked);
+    if (nudges > (asked.length ? 1 : 0) && show) show();
+  }
+  // Moves a pointing hand from one thing to another, or taps on one thing.
+  function point(from, to = from) {
+    if (!from || !from.isConnected || !to.isConnected) return;
+    const at = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2 - 20, r.top + r.height / 2]; }, [x, y] = at(from), [u, v] = at(to), h = $('hand');
+    h.hidden = false;
+    if (hands) hands.cancel();
+    hands = h.animate(from === to
+      ? [{ transform: `translate(${x}px, ${y + 24}px)` }, { transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x}px, ${y + 24}px)` }]
+      : [{ transform: `translate(${x}px, ${y}px)`, opacity: 0 }, { transform: `translate(${x}px, ${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${u}px, ${v}px)`, opacity: 1, offset: .8 }, { transform: `translate(${u}px, ${v}px)`, opacity: 0 }], { duration: from === to ? 900 : 1900, iterations: from === to ? 4 : 2, easing: 'ease-in-out', fill: 'forwards' });
+    hands.onfinish = () => { h.hidden = true; };
+  }
 
   /* ---------- sounds ---------- */
   function tone(f, len = .2, { type = 'sine', to = f, vol = .25, delay = 0 } = {}) {
@@ -150,21 +136,27 @@ const K = (() => {
   };
 
   /* ---------- stars and the end of a game ---------- */
-  const read = () => { try { return JSON.parse(localStorage.getItem('sg.best')) || {}; } catch { return {}; } };
   function win(stars = 3) {
-    const mine = run, best = read();
-    best[info.id] = Math.max(stars, best[info.id] || 0);
-    try { localStorage.setItem('sg.best', JSON.stringify(best)); } catch {}
+    const mine = run, fresh = UI.earn(info.id, stars);
     sfx.win();
-    say('Hooray! You finished!');
+    say('Hooray! You finished!', ...(fresh ? ['You got a new sticker!'] : []));
     setTimeout(() => {
       if (mine !== run) return;
-      stop();
+      stop(true);
       const e = $('end');
       e.querySelector('.stars').innerHTML = [1, 2, 3].map((i) => `<span${i > stars ? ' class="off"' : ''}>⭐</span>`).join('');
+      e.querySelector('.new').hidden = !fresh;
       e.hidden = false;
       burst({ x: innerWidth / 2, y: innerHeight / 3 }, 26, ['🎉', '⭐', '🎈', '✨']);
     }, 900);
+  }
+  // Drawing and other free play has no end, so a minute of it earns the sticker.
+  function freely() {
+    if (!UI.earn(info.id, 3)) return;
+    sfx.win();
+    say('You got a new sticker!');
+    const t = el('sticker-news', `${info.pic} <b>New sticker!</b>`, document.body);
+    setTimeout(() => t.remove(), 3500);
   }
   function steps(n) { $('steps').innerHTML = '<i></i>'.repeat(n); }
   function step(i, good) { const s = $('steps').children[i]; if (s) s.className = good ? 'ok' : 'done'; }
@@ -194,9 +186,9 @@ const K = (() => {
       const n = options.length, across = cols || (wide ? (n > 4 ? Math.ceil(n / 2) : n) : n === 4 || n > 3 ? 2 : n === 3 && !pic ? 1 : n);
       opts.style.gridTemplateColumns = `repeat(${across}, minmax(0, 1fr))`;
       const lines = Math.ceil(n / across), wordy = options.some((o) => /^[a-z0-9]{2}/i.test(o.html ?? String(o)));
-      opts.style.setProperty('--z', `min(${(wordy ? 34 : 52) / across}cqw, ${(pic ? 25 : 42) / lines}cqh, 230px)`);
+      opts.style.setProperty('--z', `min(${(wordy ? 38 : 64) / across}cqw, ${(pic ? 27 : 46) / lines}cqh, ${across > 2 ? 185 : 230}px)`);
       if (small) opts.style.flexGrow = .6;
-      let first = true, over = false;
+      let first = true, over = false, wrong = 0;
       const cards = options.map((o) => el('card', o.html ?? String(o), opts, async (c) => {
         if (over || c.classList.contains('no')) return;
         if (o.ok ?? o === answer) {
@@ -212,9 +204,12 @@ const K = (() => {
           c.classList.add('no');
           sfx.nope();
           say(pick(NEARLY));
+          if (++wrong > 1) cards[right].classList.add('hint');
         }
       }));
-      bot = () => cards[options.findIndex((o) => o.ok ?? o === answer)].click();
+      const right = options.findIndex((o) => o.ok ?? o === answer);
+      show = () => point(cards[right]);
+      bot = () => cards[right].click();
       if (words) ask(words);
     });
   }
@@ -306,6 +301,7 @@ const K = (() => {
         if (!--left) praise().then(() => wait(200)).then(() => done(first));
         return true;
       }
+      show = () => { const e = things.find((t) => !t.dataset.stuck); if (e) point(e, places.find((p) => p.dataset.id === e.dataset.to)); };
       bot = () => { const e = things.find((t) => !t.dataset.stuck); if (e) put(e, places.find((p) => p.dataset.id === e.dataset.to)); };
       if (words) ask(words);
     });
@@ -343,7 +339,7 @@ const K = (() => {
     g.save();
     g.translate(x, y);
     if (turn) g.rotate(turn);
-    g.font = `${size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+    g.font = `${size}px "Sunny Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#1d2b53';
@@ -351,7 +347,7 @@ const K = (() => {
     g.restore();
   }
   function word(g, s, x, y, size, colour = '#1d2b53') {
-    g.font = `800 ${size}px "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif`;
+    g.font = `700 ${size}px "Sunny Text", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = colour;
@@ -368,11 +364,12 @@ const K = (() => {
   const shape = (name, colour, extra = '') => `<svg viewBox="0 0 100 100" style="width:1em;height:1em;display:block" fill="${colour}" ${extra}>${SHAPES[name]}</svg>`;
 
   /* ---------- opening and closing a game ---------- */
-  function stop() {
+  function stop(talking) {
     run++;
     for (const f of clean.splice(0)) f();
-    hush();
-    bot = null;
+    if (!talking) hush();
+    bot = show = null;
+    rest();
   }
   function begin() {
     stop();
@@ -382,6 +379,9 @@ const K = (() => {
     steps(0);
     asked = [];
     clear();
+    UI.save('sg.last', info.id);
+    every(1000, nudge);
+    if (FREE.includes(info.id)) after(60000, freely);
     Promise.resolve(RUN[info.id](K)).catch((e) => setTimeout(() => { throw e; }));
   }
   async function open() {
@@ -389,36 +389,46 @@ const K = (() => {
     info = GAMES.find((x) => x.id === location.search.slice(1).split('&')[0] && x.code);
     if (!info) { location.replace('../'); return; }
     document.title = info.name;
+    document.body.style.setProperty('--c', CATEGORIES.find((c) => c.id === info.cat).colour);
     $('start').querySelector('.big').textContent = $('end').querySelector('.big').textContent = info.pic;
     $('start').querySelector('h1').textContent = info.name;
+    $('start').querySelector('p').textContent = info.about;
+    // The next game on the same shelf, back to the first after the last.
+    const shelf = UI.games(info.cat), next = shelf[(shelf.indexOf(info) + 1) % shelf.length] || info;
+    $('end').querySelector('.pic').textContent = next.pic;
+    $('end').querySelector('.next').setAttribute('aria-label', `Next game: ${next.name}`);
+    $('end').querySelector('.next').onclick = () => location.replace(UI.BASE + next.url);
     const s = document.createElement('script');
     s.src = info.code + '.js';
-    const voice = Promise.all(['common', info.code].map((v) => load(v).catch(() => {})));
     const ready = new Promise((ok, no) => { s.onload = ok; s.onerror = no; });
     ready.catch(() => {});
     document.body.append(s);
+    // The game itself comes first, so that a slow first visit can start before the voice has arrived.
+    const voice = ready.catch(() => {}).then(() => Promise.all(['common', info.code].map((v) => UI.load(v).catch(() => {}))));
     let going = false;
-    $('start').onclick = async () => {
-      if (going) return;
+    const leave = () => UI.leave(info.cat);
+    $('start').onclick = async (e) => {
+      if (going || e.target.closest('.home')) return;
       going = true;
-      Sound.unlock();
+      UI.unlock();
       sfx.pop();
       $('start').classList.add('wait');
       // On a slow first visit the game does not wait long for its voice. It joins in when it arrives.
       try { await ready; await Promise.race([voice, new Promise((ok) => setTimeout(ok, 3000))]); } catch { location.reload(); return; }   // the game's file did not arrive: try again
       begin();
     };
+    // Says what the game is, when the browser allows sound before a tap. It does after a tap on the home screen.
+    voice.then(() => { UI.unlock(); setTimeout(() => { if (!going && Sound.state === 'running') say(intro(info)); }, 250); });
     $('end').querySelector('.more').onclick = begin;
-    $('exit').onclick = $('end').querySelector('.home').onclick = () => { location.href = `../#${info.cat}`; };
-    $('again').onclick = () => { if (asked.length) say(...asked); };
-    for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, () => Sound.unlock(), { passive: true });
-    for (const t of ['touchmove', 'gesturestart', 'gesturechange', 'wheel']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
-    for (const t of ['contextmenu', 'dblclick', 'selectstart', 'dragstart']) document.addEventListener(t, (e) => e.preventDefault());
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') $('exit').click(); if (!going && (e.key === 'Enter' || e.key === ' ')) $('start').click(); });
-    if ('serviceWorker' in navigator && !IN_APP) navigator.serviceWorker.register('../sw.js').catch(() => {});
+    $('exit').onclick = $('start').querySelector('.home').onclick = $('end').querySelector('.home').onclick = leave;
+    $('again').onclick = () => { rest(); if (asked.length) say(...asked); else say(intro(info)); };
+    addEventListener('pointerdown', rest, true);
+    addEventListener('keydown', (e) => { rest(); if (e.key === 'Escape') leave(); if (!going && (e.key === 'Enter' || e.key === ' ')) $('start').click(); });
+    window.goBack = () => { leave(); return true; };
+    if (document.fonts) document.fonts.load('40px "Sunny Emoji"', info.pic).catch(() => {});   // canvas games need it ready
   }
 
   return { rand, pick, shuffle, sample, near, el, clear, after, wait, every, on, burst, redo, say, ask, hush, tone, noise, sfx, win, steps, step, rounds, praise, choose, card, over, drag, sortInto, canvas, emoji, word, disc, box, shape, open,
-    note: (m, v = .8, d = 0) => Sound.note(m, v, d), get stage() { return stage; }, get bot() { return bot; }, set bot(f) { bot = f; }, get missing() { return [...missing]; }, get running() { return run; } };
+    note: (m, v = .8, d = 0) => Sound.note(m, v, d), get stage() { return stage; }, get bot() { return bot; }, set bot(f) { bot = f; }, get missing() { return UI.missing; }, get idle() { return () => { touched = -1e9; nudge(); }; }, point, get show() { return show; }, set show(f) { show = f; }, get running() { return run; } };
 })();
 if (typeof document !== 'undefined' && document.getElementById) K.open();

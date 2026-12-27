@@ -15,17 +15,29 @@
 <div class="scenery" aria-hidden="true"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill h1"></div><div class="hill h2"></div></div>
 <main class="screen">
   <div id="bar">
-    <button id="exit" class="round" aria-label="All the games">🏠</button>
+    <button id="exit" class="round" aria-label="Back to the games" data-icon="home"></button>
     <div id="steps" aria-hidden="true"></div>
-    <button id="again" class="round" aria-label="Say it again">🔊</button>
+    <button id="again" class="round" aria-label="Say it again" data-icon="sound"></button>
   </div>
   <div id="stage"></div>
 </main>
-<div id="start"><div class="big"></div><h1></h1><button class="round go" aria-label="Play">▶</button></div>
-<div id="end" hidden><div class="big"></div><div class="stars"></div><div class="choices">
-  <button class="round more go" aria-label="Play again">🔁</button><button class="round home" aria-label="All the games">🏠</button></div></div>
+<div id="hand" aria-hidden="true" hidden>👆</div>
+<div id="start">
+  <button class="round home" aria-label="Back to the games" data-icon="home"></button>
+  <div class="big"></div><h1></h1><p></p>
+  <button class="round go" aria-label="Play" data-icon="play"></button>
+</div>
+<div id="end" hidden>
+  <div class="big"></div><div class="stars"></div><p class="new" hidden>New sticker!</p>
+  <div class="choices">
+    <button class="more"><span class="round" data-icon="again"></span>Again</button>
+    <button class="next"><span class="round go"><span class="pic"></span></span>Next game</button>
+    <button class="home"><span class="round" data-icon="home"></span>Home</button>
+  </div>
+</div>
 <script src="../games.js"></script>
 <script src="../games/falling-keys/sound.js"></script>
+<script src="../ui.js"></script>
 <script src="kit.js"></script>
 </body>
 </html>
