@@ -1,6 +1,6 @@
 // Works offline: answer from the saved copy at once, refresh it in the background.
 importScripts('games.js');   // SHARED: every file of every game
-const CACHE = 'falling-keys-5';
+const CACHE = 'falling-keys-6';
 const FILES = SHARED;
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(

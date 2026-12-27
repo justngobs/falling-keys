@@ -415,7 +415,7 @@ const K = (() => {
     for (const t of ['touchmove', 'gesturestart', 'gesturechange', 'wheel']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
     for (const t of ['contextmenu', 'dblclick', 'selectstart', 'dragstart']) document.addEventListener(t, (e) => e.preventDefault());
     addEventListener('keydown', (e) => { if (e.key === 'Escape') $('exit').click(); if (!going && (e.key === 'Enter' || e.key === ' ')) $('start').click(); });
-    if ('serviceWorker' in navigator && !('Capacitor' in window)) navigator.serviceWorker.register('../sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && !IN_APP) navigator.serviceWorker.register('../sw.js').catch(() => {});
   }
 
   return { rand, pick, shuffle, sample, near, el, clear, after, wait, every, on, burst, redo, say, ask, hush, tone, noise, sfx, win, steps, step, rounds, praise, choose, card, over, drag, sortInto, canvas, emoji, word, disc, box, shape, open,

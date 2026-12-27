@@ -131,6 +131,8 @@ const LIST = {
   ],
 };
 
+// The Android app has all the files inside it, so it needs no install button and no service worker.
+const IN_APP = typeof window !== 'undefined' && ('Capacitor' in window || / SunnyGamesApp\//.test(navigator.userAgent));
 const GAMES = Object.entries(LIST).flatMap(([cat, games]) =>
   games.map(([id, name, pic, age, about, own]) => ({ id, name, pic, age, about, cat, code: own ? null : cat, url: own || `play/?${id}` })));
 

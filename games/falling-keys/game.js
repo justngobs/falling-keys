@@ -332,4 +332,4 @@ if (history.state) history.replaceState(null, '');
 home();
 
 $('exit').onclick = () => { location.href = '../../'; };
-if ('serviceWorker' in navigator && !('Capacitor' in window)) navigator.serviceWorker.register('../../sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !('Capacitor' in window) && !/ SunnyGamesApp\//.test(navigator.userAgent)) navigator.serviceWorker.register('../../sw.js').catch(() => {});

@@ -62,8 +62,8 @@
   const SNACK = [['🍪', 'cookies'], ['🍎', 'apples'], ['🍌', 'bananas'], ['🍓', 'strawberries'], ['🥕', 'carrots'], ['🧁', 'cupcakes']];
   game('feed-the-monster', (k) => k.rounds(6, (i) => new Promise((done) => {
     const [pic, name] = k.pick(SNACK), want = k.rand(i < 2 ? 1 : 2, i < 2 ? 3 : i < 4 ? 6 : 10), box = k.el('col');
-    k.el('text', `${want} ${pic}`, box).style.fontSize = '11cqmin';
-    const m = k.el('', '👾', box); m.style.cssText = 'font-size:min(30cqmin,30cqh);line-height:1.1';
+    k.el('text', `${want} ${pic}`, box).style.fontSize = '10cqmin';
+    const m = k.el('', '👾', box); m.style.cssText = 'font-size:min(30cqmin,24cqh);line-height:1.1';
     const tummy = k.el('text', '0', box); tummy.style.fontSize = '9cqmin';
     const plate = k.el('row plain', '', box); plate.style.cssText = 'padding:1.5cqmin;max-width:96%';
     let n = 0, good = true;
@@ -109,7 +109,7 @@
     let paid = 0, good = true;
     k.el('', `${k.pick(GOODS)}<span class="plain" style="font-size:.5em;padding:0 3cqmin;font-weight:800">🪙 ${price}</span>`, box).style.cssText = 'font-size:min(30cqmin,28cqh);display:flex;align-items:center;gap:3cqmin';
     const tray = k.el('row plain', '', box); tray.style.cssText = 'width:min(94%,640px);height:20cqh;overflow:hidden;gap:1cqmin';
-    const total = k.el('text', '0', box); total.style.fontSize = '11cqmin';
+    const total = k.el('text', '0', box); total.style.fontSize = '10cqmin';
     const coin = (v) => `<span style="display:grid;place-items:center;width:min(17cqw,14cqh,90px);height:min(17cqw,14cqh,90px);border-radius:50%;font-weight:800;font-size:min(8cqw,7cqh,42px);background:${{ 1: '#e0a070', 2: '#d9dee5', 5: '#ffd21f', 10: '#ffb52e' }[v]};border:4px solid #0002">${v}</span>`;
     const pay = (v) => {
       paid += v; total.textContent = paid; k.sfx.tick(); k.say(NUM(paid));

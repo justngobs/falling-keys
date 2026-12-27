@@ -90,7 +90,7 @@ for (const t of ['contextmenu', 'dblclick', 'selectstart', 'dragstart']) documen
 
 /* ---------- install button (for the grown-up) ---------- */
 // Chrome and Edge offer an install prompt. iPhones do not, so show the steps there.
-const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone || 'Capacitor' in window;
+const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone || IN_APP;
 const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installPrompt = null;
 addEventListener('beforeinstallprompt', (e) => {
@@ -110,4 +110,4 @@ $('install').onclick = async () => {
 
 addEventListener('pageshow', draw);
 draw();
-if ('serviceWorker' in navigator && !('Capacitor' in window)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !IN_APP) navigator.serviceWorker.register('sw.js').catch(() => {});
