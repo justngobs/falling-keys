@@ -22,7 +22,7 @@ const UI = (() => {
   function stars(g) {
     if (g.code) return read('sg.best')[g.id] || 0;
     const b = read('fk.best');
-    return Math.max(0, ...Object.values(b.slow || {}), ...Object.values(b.fast || {}));
+    return Math.max(0, ...Object.values(b.slow || {}), ...Object.values(b.fast || {}), ...Object.values(b.zoom || {}));
   }
   // Saves the stars. True when this is the first time, so a new sticker.
   function earn(id, n) {
@@ -30,6 +30,13 @@ const UI = (() => {
     best[id] = Math.max(n, best[id] || 0);
     save('sg.best', best);
     return first;
+  }
+  // Levels: the highest one open in each game, and the stars of each level, one digit a level.
+  const level = (id) => (read('sg.levels')[id] || '').length + 1;
+  function passed(id, l, n) {
+    const all = read('sg.levels'), s = [...(all[id] || '')];
+    if (n && l <= s.length + 1) { s[l - 1] = Math.max(n, s[l - 1] || 0); all[id] = s.join(''); save('sg.levels', all); }
+    return +s[l - 1] || 0;
   }
   const stickers = () => GAMES.filter((g) => stars(g)).length;
   const last = () => GAMES.find((g) => g.id === read('sg.last', '')) || null;
@@ -111,5 +118,5 @@ const UI = (() => {
   for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, unlock, { passive: true });
   if ('serviceWorker' in navigator && !IN_APP) navigator.serviceWorker.register(BASE + 'sw.js').catch(() => {});
 
-  return { BASE, AGES, ICONS, set, choose, games, stars, earn, stickers, last, read, save, load, say, hush, unlock, sunny, leave, get missing() { return [...missing]; } };
+  return { BASE, AGES, ICONS, set, choose, games, stars, earn, level, passed, stickers, last, read, save, load, say, hush, unlock, sunny, leave, get missing() { return [...missing]; } };
 })();

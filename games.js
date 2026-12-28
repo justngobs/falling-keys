@@ -30,7 +30,7 @@ const LIST = {
   numbers: [
     ['count-the-ducks', 'Count the Ducks', '🦆', 3, 'How many ducks are on the pond?'],
     ['number-bubbles', 'Number Bubbles', '🔵', 4, 'Pop the numbers in order.'],
-    ['fast-sums', 'Fast Sums', '⚡', 6, 'Answer as many sums as you like. Beat your own best.'],
+    ['fast-sums', 'Fast Sums', '⚡', 6, 'Plus and take away. How far can you go?'],
     ['feed-the-monster', 'Feed the Monster', '👾', 4, 'Give the monster just the right number of snacks.'],
     ['more-or-less', 'More or Less?', '⚖️', 4, 'Which side has more?'],
     ['number-train', 'Number Train', '🚂', 5, 'Find the missing number on the train.'],
@@ -40,7 +40,7 @@ const LIST = {
     ['share-the-pizza', 'Share the Pizza', '🍕', 7, 'Find one half, one quarter and more.'],
     ['times-tables', 'Times Table Rocket', '🚀', 7, 'Each right answer lifts the rocket higher.'],
     ['add-the-dots', 'Domino Dots', '🎲', 5, 'Add the two sides of the domino.'],
-    ['skip-count-frog', 'Skip-Count Frog', '🐸', 6, 'Hop in twos, fives and tens.'],
+    ['skip-count-frog', 'Skip-Count Frog', '🐸', 6, 'Hop in twos, threes, fives and more.'],
   ],
   letters: [
     ['trace-letters', 'Trace the Letters', '✏️', 4, 'Follow the dots with your finger.'],
@@ -67,7 +67,7 @@ const LIST = {
     ['spot-the-difference', 'Spot the Difference', '👀', 5, 'Find what changed between two pictures.'],
     ['shadow-match', 'Shadow Match', '👤', 3, 'Match each thing to its shadow.'],
     ['sliding-tiles', 'Sliding Tiles', '🔲', 6, 'Slide the pieces to finish the picture.'],
-    ['picture-sudoku', 'Fruit Sudoku', '🍓', 6, 'Four fruits, one of each in every row.'],
+    ['picture-sudoku', 'Fruit Sudoku', '🍓', 6, 'Put one of each fruit in every row.'],
     ['pipe-fixer', 'Pipe Fixer', '🚰', 6, 'Turn the pipes so the water flows.'],
     ['block-fit', 'Block Fit', '🟦', 5, 'Fit all the blocks in the box.'],
     ['light-switches', 'Light Switches', '💡', 7, 'Find which switches light the bulb.'],

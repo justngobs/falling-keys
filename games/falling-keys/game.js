@@ -11,14 +11,17 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('fk.' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('fk.' + k, JSON.stringify(v)); } catch {} },
 };
-let speed = store.get('speed', 'slow') === 'fast' ? 'fast' : 'slow';
-// Best stars for each song, kept apart for the turtle and the rabbit.
+// Turtle, rabbit and cheetah: every song has three speeds, and each keeps its own stars.
+const SPEEDS = { slow: ['Slow', .74], fast: ['Faster', .52], zoom: ['Very fast', .38] };
+let speed = store.get('speed', 'slow');
+if (!SPEEDS[speed]) speed = 'slow';
+// Best stars for each song.
 let best = store.get('best', null);
 if (!best || typeof best !== 'object') {
   best = { slow: {}, fast: {} };
   for (const id of Object.keys(store.get('won', {}) || {})) best.slow[id] = 1;   // from the first version
 }
-for (const v of ['slow', 'fast']) best[v] = best[v] || {};
+for (const v in SPEEDS) best[v] = best[v] || {};
 const total = (v) => SONGS.reduce((n, s) => n + (best[v][s.id] || 0), 0);
 const stars = (n) => [1, 2, 3].map((i) => `<span${i > n ? ' class="off"' : ''}>⭐</span>`).join('');
 const PER_PAGE = 6, PAGES = Math.ceil(SONGS.length / PER_PAGE);
@@ -52,7 +55,7 @@ function shelf() {
   for (const b of speeds) {
     const v = b.dataset.speed;
     b.setAttribute('aria-pressed', v === speed);
-    b.setAttribute('aria-label', `${v === 'slow' ? 'Slow' : 'Faster'}, ${total(v)} stars`);
+    b.setAttribute('aria-label', `${SPEEDS[v][0]}, ${total(v)} stars`);
     b.querySelector('small').textContent = `⭐ ${total(v)}`;
   }
 }
@@ -76,7 +79,7 @@ function start(i) {
   // So the phone's own back button goes to the songs, not out of the game.
   if (!history.state) history.pushState('play', '');
   song = SONGS[i];
-  const unit = song.unit * (speed === 'fast' ? .52 : .74);
+  const unit = song.unit * SPEEDS[speed][1];
   $('keys').replaceChildren(...song.keys.map((_, k) => {
     const d = document.createElement('div');
     d.className = 'key';

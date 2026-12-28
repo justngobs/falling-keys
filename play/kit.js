@@ -11,7 +11,7 @@ const NUM = (n) => String(n);
 const PRAISE = ['Well done!', 'Super!', 'Yes!', 'You did it!', 'Great!', 'Lovely!'];
 const NEARLY = ['Nearly. Try again!', 'Not that one. Have another go!'];
 LINES.common = [...PRAISE, ...NEARLY, 'Hooray! You finished!', 'You got a new sticker!', ...Array.from({ length: 101 }, (_, n) => NUM(n)),
-  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'plus', 'take away', 'times', 'What is'];
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'Level', 'plus', 'take away', 'times', 'What is'];
 
 const K = (() => {
   const $ = (id) => document.getElementById(id);
@@ -28,6 +28,24 @@ const K = (() => {
     const out = new Set([n]);
     for (let d = 3; out.size < count; d++) { const x = n + rand(-d, d); if (x >= low) out.add(x); }
     return shuffle([...out]);
+  }
+
+  /* ---------- levels: every game starts easy and never runs out ---------- */
+  // level counts from 1 and has no end. Games ask these helpers how hard to be.
+  let level = 1;
+  const up = (a, b, every = 1, from = 1) => { const n = Math.max(0, Math.floor((level - from) / every)); return a < b ? Math.min(b, a + n) : Math.max(b, a - n); };   // whole steps: 3, 4, 5...
+  const ramp = (a, b, last = 30) => a + (b - a) * Math.min(1, (level - 1) / (last - 1));   // smoothly, for speeds and sizes
+  const by = (list) => list[Math.min(level, list.length) - 1];   // one value for each level, then the last one
+  // A window that slides along a list which goes from easy to hard. After the end everything is mixed.
+  function reach(list, n, step = 2, first = Math.max(n + 1, 6)) {
+    const end = first + (level - 1) * step;
+    return shuffle(end >= list.length + step * 2 ? list : list.slice(Math.max(0, Math.min(end, list.length) - first - step), end)).slice(0, n);
+  }
+  // The number of columns that gives n things the biggest square places in w by h.
+  function lay(n, w = stage.clientWidth, h = stage.clientHeight) {
+    let best = [1, n, 0];
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), z = Math.min(w / c, h / r) * (c * r === n ? 1.12 : 1); if (z > best[2]) best = [c, r, z]; }
+    return { cols: best[0], rows: best[1], z: Math.min(w / best[0], h / best[1]) };
   }
 
   /* ---------- things on the page ---------- */
@@ -138,6 +156,7 @@ const K = (() => {
   /* ---------- stars and the end of a game ---------- */
   function win(stars = 3) {
     const mine = run, fresh = UI.earn(info.id, stars);
+    UI.passed(info.id, level, stars);
     sfx.win();
     say('Hooray! You finished!', ...(fresh ? ['You got a new sticker!'] : []));
     setTimeout(() => {
@@ -146,6 +165,8 @@ const K = (() => {
       const e = $('end');
       e.querySelector('.stars').innerHTML = [1, 2, 3].map((i) => `<span${i > stars ? ' class="off"' : ''}>⭐</span>`).join('');
       e.querySelector('.new').hidden = !fresh;
+      e.querySelector('.now').textContent = `Level ${level}`;
+      e.querySelector('.on b').textContent = level + 1;
       e.hidden = false;
       burst({ x: innerWidth / 2, y: innerHeight / 3 }, 26, ['🎉', '⭐', '🎈', '✨']);
     }, 900);
@@ -158,7 +179,7 @@ const K = (() => {
     const t = el('sticker-news', `${info.pic} <b>New sticker!</b>`, document.body);
     setTimeout(() => t.remove(), 3500);
   }
-  function steps(n) { $('steps').innerHTML = '<i></i>'.repeat(n); }
+  function steps(n) { $('steps').className = n > 12 ? 'many' : ''; $('steps').innerHTML = '<i></i>'.repeat(n); }
   function step(i, good) { const s = $('steps').children[i]; if (s) s.className = good ? 'ok' : 'done'; }
   // Plays n rounds. Each round says whether it was right first time.
   async function rounds(n, make) {
@@ -183,7 +204,7 @@ const K = (() => {
       const top = pic ? el('ask', '', box) : null;
       if (top) { if (typeof pic === 'string') top.innerHTML = pic; else top.append(pic); }
       const opts = el('opts', '', box), wide = stage.clientWidth > stage.clientHeight;
-      const n = options.length, across = cols || (wide ? (n > 4 ? Math.ceil(n / 2) : n) : n === 4 || n > 3 ? 2 : n === 3 && !pic ? 1 : n);
+      const n = options.length, across = cols ? Math.min(cols, n) : (wide ? (n > 4 ? Math.ceil(n / 2) : n) : n === 4 || n > 3 ? 2 : n === 3 && !pic ? 1 : n);
       opts.style.gridTemplateColumns = `repeat(${across}, minmax(0, 1fr))`;
       const lines = Math.ceil(n / across), wordy = options.some((o) => /^[a-z0-9]{2}/i.test(o.html ?? String(o)));
       opts.style.setProperty('--z', `min(${(wordy ? 38 : 64) / across}cqw, ${(pic ? 27 : 46) / lines}cqh, ${across > 2 ? 185 : 230}px)`);
@@ -262,7 +283,7 @@ const K = (() => {
       area.style.position = 'relative';
       rowOfBins.style.flexGrow = .8;
       const wide = stage.clientWidth > stage.clientHeight, n = bins.length;
-      rowOfBins.style.gridTemplateColumns = `repeat(${wide || n < 4 ? n : Math.ceil(n / 2)}, minmax(0, 1fr))`;
+      rowOfBins.style.gridTemplateColumns = `repeat(${wide && n < 7 || n < 4 ? n : Math.ceil(n / 2)}, minmax(0, 1fr))`;
       let first = true, left = items.length, held = null;
       const places = bins.map((b) => {
         const e = el('bin', b.html, rowOfBins, () => { if (held) put(held, e); });
@@ -359,6 +380,7 @@ const K = (() => {
   const SHAPES = {
     circle: '<circle cx="50" cy="50" r="42"/>', square: '<rect x="12" y="12" width="76" height="76" rx="4"/>', triangle: '<path d="M50 8 94 88H6Z"/>',
     star: '<path d="M50 5 61 38H96L68 58 78 92 50 71 22 92 32 58 4 38H39Z"/>', heart: '<path d="M50 90C-20 40 20-6 50 26 80-6 120 40 50 90Z"/>',
+    pentagon: '<path d="M50 6 94 40 77 92H23L6 40Z"/>', hexagon: '<path d="M27 10H73L96 50 73 90H27L4 50Z"/>', cross: '<path d="M34 6H66V34H94V66H66V94H34V66H6V34H34Z"/>', arrow: '<path d="M50 6 92 50H68V94H32V50H8Z"/>',
     rectangle: '<rect x="4" y="26" width="92" height="48" rx="4"/>', oval: '<ellipse cx="50" cy="50" rx="46" ry="29"/>', diamond: '<path d="M50 4 90 50 50 96 10 50Z"/>',
   };
   const shape = (name, colour, extra = '') => `<svg viewBox="0 0 100 100" style="width:1em;height:1em;display:block" fill="${colour}" ${extra}>${SHAPES[name]}</svg>`;
@@ -371,12 +393,14 @@ const K = (() => {
     bot = show = null;
     rest();
   }
-  function begin() {
+  function begin(l) {
+    if (l > 0) level = l;
     stop();
     $('start').hidden = true;
     $('start').style.display = 'none';
     $('end').hidden = true;
     steps(0);
+    $('level').textContent = FREE.includes(info.id) ? '' : `Level ${level}`;
     asked = [];
     clear();
     UI.save('sg.last', info.id);
@@ -393,6 +417,13 @@ const K = (() => {
     $('start').querySelector('.big').textContent = $('end').querySelector('.big').textContent = info.pic;
     $('start').querySelector('h1').textContent = info.name;
     $('start').querySelector('p').textContent = info.about;
+    // The level to play: the next new one, or an older one again.
+    const top = UI.level(info.id), free = FREE.includes(info.id), l = $('pick');
+    level = Math.max(1, parseInt(new URLSearchParams(location.search).get('level'), 10) || top);
+    const show = () => { l.querySelector('b').textContent = `Level ${level}`; const s = UI.passed(info.id, level); l.querySelector('i').innerHTML = [1, 2, 3].map((n) => `<span${n > s ? ' class="off"' : ''}>⭐</span>`).join(''); l.querySelector('.less').disabled = level < 2; l.querySelector('.more').disabled = level >= UI.level(info.id); };
+    l.hidden = free;
+    show();
+    for (const [c, d] of [['less', -1], ['more', 1]]) l.querySelector('.' + c).onclick = () => { level += d; show(); UI.unlock(); sfx.tick(); say('Level', NUM(level)); };
     // The next game on the same shelf, back to the first after the last.
     const shelf = UI.games(info.cat), next = shelf[(shelf.indexOf(info) + 1) % shelf.length] || info;
     $('end').querySelector('.pic').textContent = next.pic;
@@ -408,7 +439,7 @@ const K = (() => {
     let going = false;
     const leave = () => UI.leave(info.cat);
     $('start').onclick = async (e) => {
-      if (going || e.target.closest('.home')) return;
+      if (going || e.target.closest('.home, #pick')) return;
       going = true;
       UI.unlock();
       sfx.pop();
@@ -418,8 +449,9 @@ const K = (() => {
       begin();
     };
     // Says what the game is, when the browser allows sound before a tap. It does after a tap on the home screen.
-    voice.then(() => { UI.unlock(); setTimeout(() => { if (!going && Sound.state === 'running') say(intro(info)); }, 250); });
-    $('end').querySelector('.more').onclick = begin;
+    voice.then(() => { UI.unlock(); setTimeout(() => { if (!going && Sound.state === 'running') say(intro(info), ...(level > 1 ? ['Level', NUM(level)] : [])); }, 250); });
+    $('end').querySelector('.more').onclick = () => begin();
+    $('end').querySelector('.on').onclick = () => begin(level + 1);
     $('exit').onclick = $('start').querySelector('.home').onclick = $('end').querySelector('.home').onclick = leave;
     $('again').onclick = () => { rest(); if (asked.length) say(...asked); else say(intro(info)); };
     addEventListener('pointerdown', rest, true);
@@ -428,7 +460,7 @@ const K = (() => {
     if (document.fonts) document.fonts.load('40px "Sunny Emoji"', info.pic).catch(() => {});   // canvas games need it ready
   }
 
-  return { rand, pick, shuffle, sample, near, el, clear, after, wait, every, on, burst, redo, say, ask, hush, tone, noise, sfx, win, steps, step, rounds, praise, choose, card, over, drag, sortInto, canvas, emoji, word, disc, box, shape, open,
+  return { get level() { return level; }, up, ramp, by, reach, lay, rand, pick, shuffle, sample, near, el, clear, after, wait, every, on, burst, redo, say, ask, hush, tone, noise, sfx, win, steps, step, rounds, praise, choose, card, over, drag, sortInto, canvas, emoji, word, disc, box, shape, open,
     note: (m, v = .8, d = 0) => Sound.note(m, v, d), get stage() { return stage; }, get bot() { return bot; }, set bot(f) { bot = f; }, get missing() { return UI.missing; }, get idle() { return () => { touched = -1e9; nudge(); }; }, point, get show() { return show; }, set show(f) { show = f; }, get running() { return run; } };
 })();
 if (typeof document !== 'undefined' && document.getElementById) K.open();

@@ -16,7 +16,7 @@
 <main class="screen">
   <div id="bar">
     <button id="exit" class="round" aria-label="Back to the games" data-icon="home"></button>
-    <div id="steps" aria-hidden="true"></div>
+    <div id="where"><b id="level"></b><div id="steps" aria-hidden="true"></div></div>
     <button id="again" class="round" aria-label="Say it again" data-icon="sound"></button>
   </div>
   <div id="stage"></div>
@@ -26,12 +26,14 @@
   <button class="round home" aria-label="Back to the games" data-icon="home"></button>
   <div class="big"></div><h1></h1><p></p>
   <button class="round go" aria-label="Play" data-icon="play"></button>
+  <div id="pick"><button class="round less" aria-label="Easier level" data-icon="left"></button><span><b></b><i></i></span><button class="round more" aria-label="Harder level" data-icon="right"></button></div>
 </div>
 <div id="end" hidden>
-  <div class="big"></div><div class="stars"></div><p class="new" hidden>New sticker!</p>
+  <div class="big"></div><p class="now"></p><div class="stars"></div><p class="new" hidden>New sticker!</p>
   <div class="choices">
     <button class="more"><span class="round" data-icon="again"></span>Again</button>
-    <button class="next"><span class="round go"><span class="pic"></span></span>Next game</button>
+    <button class="on"><span class="round go"><b></b></span>Next level</button>
+    <button class="next"><span class="round"><span class="pic"></span></span>New game</button>
     <button class="home"><span class="round" data-icon="home"></span>Home</button>
   </div>
 </div>

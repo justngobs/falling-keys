@@ -78,6 +78,7 @@ h1 { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-size: min
 /* each shelf wears the colour of its door */
 .shelf h1 { flex: 0 1 auto; margin: 0 auto; padding: .12em .6em; border-radius: 1em; background: var(--c); font-size: min(5.800vw, 5.500vh, 50px); text-shadow: 0 1px 3px #0006; box-shadow: 0 3px 0 #1d2b5333; }
 .games .tile { border: min(1vw, .6vh) solid var(--c); }
+.tile .lv { position: absolute; right: 0; top: 0; min-width: 1.9em; padding: .25em .5em; border-radius: 0 0 0 .8em; background: var(--c); color: #fff; font-size: min(4vw, 2.3vh, 24px); font-weight: 700; line-height: 1.1; }
 .tile .flag { display: flex; gap: 2px; font-size: min(3.800vw, 2.2vh, 26px); line-height: 1.1; } .tile .flag i { font-style: normal; filter: grayscale(1); opacity: .45; } .tile .flag i.on { filter: none; opacity: 1; }
 .sticker { min-width: 0; min-height: 0; overflow: hidden; border-radius: min(5vw, 3vh); background: #ffffff70; display: grid; place-items: center; } .sticker .pic { font-size: min(13vw, 7.500vh); line-height: 1.1; filter: grayscale(1) opacity(.32); }
 .sticker.got { background: #fff; box-shadow: 0 .6vmin 0 #1d2b5333; } .sticker.got .pic { filter: none; }
@@ -105,7 +106,7 @@ footer { flex: none; display: flex; align-items: center; justify-content: space-
   #now { flex: none; width: 100%; height: 26vh; max-height: 170px; } #now::before { left: 50%; top: -9px; transform: translateX(-50%) rotate(45deg); }
   #now .pic { font-size: min(6vw, 13vh); } #now small { font-size: min(1.8vw, 4vh, 20px); } #now b { font-size: min(2.500vw, 5.600vh, 28px); } #now .go { width: min(5.500vw, 13vh, 64px); height: min(5.500vw, 13vh, 64px); font-size: min(3.200vw, 7.500vh, 38px); }
   .cats .tile { gap: 0; } .cats .pic { font-size: min(5.500vw, 11vh, 110px); } .cats .name { font-size: min(2.300vw, 5.200vh, 32px); }
-  .games .pic { font-size: min(9vw, 15vh); } .games .name { font-size: min(2.2vw, 4.6vh, 28px); } .tile .flag { font-size: min(2.200vw, 4.300vh, 26px); } .sticker .pic { font-size: min(8vw, 12vh); }
+  .tile .lv { font-size: min(2.2vw, 4.4vh, 24px); } .games .pic { font-size: min(9vw, 15vh); } .games .name { font-size: min(2.2vw, 4.6vh, 28px); } .tile .flag { font-size: min(2.200vw, 4.300vh, 26px); } .sticker .pic { font-size: min(8vw, 12vh); }
   .round.arrow { width: clamp(48px, 12vh, 80px); height: clamp(48px, 12vh, 80px); font-size: min(7.500vh, 44px); }
 }
 @media (prefers-reduced-motion: reduce) { .cloud { animation: none; left: 20%; } .c2 { left: 60%; } .c3 { left: 5%; } .sunny *, .go, .gift .pic { animation: none !important; } }

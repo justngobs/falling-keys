@@ -59,7 +59,8 @@ function draw(slide = 0) {
     : cat
     ? games.map((g) => {
       const n = UI.stars(g);
-      return button('tile', `${face(g)}<span class="flag">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">⭐</i>`).join('')}</span>`, () => play(g), `${g.name}, ${n} of 3 stars`);
+      const l = g.code ? UI.level(g.id) : 1;
+      return button('tile', `${face(g)}${l > 1 ? `<span class="lv">${l}</span>` : ''}<span class="flag">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">⭐</i>`).join('')}</span>`, () => play(g), `${g.name}, ${l > 1 ? `level ${l}, ` : ''}${n} of 3 stars`);
     })
     : [button('tile gift', face({ pic: '🎁', name: 'Surprise!' }), () => { mix(); go('surprise', 'Surprise!'); }),
       ...CATEGORIES.map((c) => { const b = button('tile', face(c), () => go(c.id, c.name)); b.style.setProperty('--c', c.colour); return b; })]));
@@ -122,7 +123,7 @@ function counts() {
   for (const id of ['voice', 'sounds']) { $(id).setAttribute('aria-checked', UI.set[id]); $(id).onclick = () => { UI.choose(id, !UI.set[id]); counts(); tick(); }; }
 }
 $('clear').onclick = () => {
-  if (sure) { for (const k of ['sg.best', 'fk.best', 'fk.won', 'sg.last']) localStorage.removeItem(k); draw(); counts(); }
+  if (sure) { for (const k of ['sg.best', 'sg.levels', 'fk.best', 'fk.won', 'sg.last']) localStorage.removeItem(k); draw(); counts(); }
   $('clear').textContent = sure ? 'Stars cleared' : 'Tap again to clear';
   sure = !sure;
 };
